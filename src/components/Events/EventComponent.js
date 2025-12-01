@@ -1,64 +1,70 @@
+"use client";
+
 import Image from "next/image";
+import SliderNavigator from "../../components/Events/SliderNavigator";
+import { useState, useEffect } from "react";
 
 const EventComponent = ({
   title,
   description,
   bgImage,
+  mobileBgImage,
   themeColor,
   registerLink,
   logo,
   positionIndex,
   totalEvents,
   registrationInfo,
-  eventPhotos
+  eventPhotos,
+  setCurrent,
 }) => {
-  const positionPercent = (positionIndex / (totalEvents - 1)) * 100;
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const updateIsMobile = () => setIsMobile(window.innerWidth < 768);
+    updateIsMobile();
+    window.addEventListener("resize", updateIsMobile);
+    return () => window.removeEventListener("resize", updateIsMobile);
+  }, []);
+
+  const background = isMobile ? mobileBgImage : bgImage;
 
   return (
     <div
-      className="fixed top-0 left-0 w-screen bg-cover bg-center bg-no-repeat flex items-center justify-center"
-      style={{ backgroundImage: `url(${bgImage})`,
-               height: '100dvh' 
-       }}
+      className="w-screen h-full bg-cover bg-center bg-no-repeat flex flex-col justify-center items-center box-border"
+      style={{
+        backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url(${background})`,
+      }}
     >
-      <div className="w-150 text-white">
-        <h1 className="text-5xl font-bold mb-2">{title}</h1>
-        <p className="text-2xl mb-20">{description}</p>
-        <a
-          href={registerLink}
-          className="px-5 py-2 rounded-lg font-semibold text-white"
-          style={{ backgroundColor: themeColor }}
-        >
-          {registrationInfo}
-        </a>
-
-        
-      </div>
-      <div className=" " >
-        <Image
-            src={eventPhotos}
-            alt="event-photos"
-            width={400}
-          height={300}
-          className="rounded-3xl shadow-lg mt-10 ml-20"
-        />
-      </div>
-      <div className="fixed mt-150 h-1.5 w-150 bg-black/60 rounded-full">
-          <div
-            className="absolute top-1/2 transform -translate-y-1/2 h-12"
-            style={{
-              left: `calc(${positionPercent}% - 50px)`,
-            }}
-          >
-            <Image
-              src={logo}
-              alt="event-logo"
-              width={50}
-              height={50}
-              className="rounded-full shadow-lg"
-            />
+      {/* Hero Content */}
+      <div className="w-full max-w- mx-auto text-white flex flex-col items-center justify-between px-4 py-6 sm:mt-10  relative min-h-[85vh] sm:h-[300px]">
+        <div className="flex flex-col md:flex-row items-center justify-center w-full flex-1">
+          <div className="flex flex-col items-center md:items-start justify-center my-auto ">
+            <h1 className="text-4xl lg:text-[42px] font-bold mb-4 text-center md:text-left">
+              {title}
+            </h1>
+            <p className="text-lg xl:text-xl mb-8 max-w-xl text-center md:text-left">
+              {description}
+            </p>
+            <a
+              href={registerLink}
+              className="px-5 py-3 rounded-lg font-semibold text-white inline-block text-sm md:text-base transition-all hover:scale-105 shadow-md"
+              style={{ backgroundColor: themeColor }}
+            >
+              {registrationInfo}
+            </a>
           </div>
         </div>
+
+        {/* Slider Navigator - Positioned at bottom */}
+        <div className="w-full flex justify-center mt-8 mb-4 md:mb-0">
+          <SliderNavigator
+            total={totalEvents}
+            current={positionIndex}
+            setCurrent={setCurrent}
+          />
+        </div>
+      </div>
     </div>
   );
 };
